@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autoevaluación - Evaluación Institucional 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            background: #f3f4f6;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .progress-bar-container {
+            flex-grow: 1;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-right: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 18px;
+            white-space: nowrap;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        .question-card {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover:not(.disabled) {
+            background: #f3f4f6;
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option-letter {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            font-size: 18px;
+            color: #4a5568;
+            flex-grow: 1;
+        }
+
+        .option.correct {
+            background: #d1fae5;
+            border-color: #10b981;
+            animation: correctPulse 0.5s;
+        }
+
+        .option.correct .option-letter {
+            background: #10b981;
+        }
+
+        .option.incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+            animation: incorrectShake 0.5s;
+        }
+
+        .option.incorrect .option-letter {
+            background: #ef4444;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            border-left: 5px solid #10b981;
+            color: #065f46;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            border-left: 5px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .feedback-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        .feedback-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feedback-explanation {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-top: 10px;
+        }
+
+        .button-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: inline-block;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .results-container {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results-container.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .results-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 36px;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .results-score {
+            font-size: 64px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .results-message {
+            font-size: 22px;
+            color: #4a5568;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .results-details {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 18px;
+            color: #4a5568;
+        }
+
+        .result-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 28px;
+            }
+
+            .question-text {
+                font-size: 20px;
+            }
+
+            .option-text {
+                font-size: 16px;
+            }
+
+            .quiz-content {
+                padding: 20px;
+            }
+
+            .progress-container {
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Autoevaluación</h1>
+            <p>Evaluación Institucional 2025</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+            <div class="progress-text" id="progressText">Pregunta 1 de 9</div>
+        </div>
+
+        <div class="quiz-content" id="quizContent">
+            <!-- Las preguntas se generarán dinámicamente aquí -->
+        </div>
+
+        <div class="results-container" id="resultsContainer">
+            <div class="results-icon" id="resultsIcon">🎉</div>
+            <h2 class="results-title">¡Autoevaluación completada!</h2>
+            <div class="results-score" id="resultsScore">0/9</div>
+            <p class="results-message" id="resultsMessage"></p>
+            
+            <div class="results-details">
+                <div class="result-item">
+                    <span class="result-label">Respuestas correctas:</span>
+                    <span class="result-value" id="correctCount">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Respuestas incorrectas:</span>
+                    <span class="result-value" id="incorrectCount">0</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Porcentaje de aciertos:</span>
+                    <span class="result-value" id="percentageScore">0%</span>
+                </div>
+            </div>
+
+            <button class="restart-btn" onclick="restartQuiz()">🔄 Volver a intentar</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "¿Cuál es el propósito principal de la evaluación institucional según Ruth Harf?",
+                options: [
+                    "Fiscalizar el trabajo docente y encontrar errores",
+                    "Comprender para poder actuar, como proceso de co-construcción",
+                    "Cumplir con un requisito administrativo obligatorio",
+                    "Comparar el rendimiento entre diferentes escuelas"
+                ],
+                correct: 1,
+                explanation: "Ruth Harf sostiene que evaluar es 'comprender para poder actuar', no un ejercicio de poder sino un proceso de co-construcción formativo y colaborativo."
+            },
+            {
+                question: "¿Cuántas dimensiones contempla la estructura de la Evaluación Institucional 2025?",
+                options: [
+                    "Tres dimensiones: administrativa, pedagógica y comunitaria",
+                    "Cuatro dimensiones básicas de toda institución escolar",
+                    "Cinco dimensiones para una mirada integral",
+                    "Seis áreas de evaluación institucional"
+                ],
+                correct: 2,
+                explanation: "La evaluación contempla cinco dimensiones: Orgánico-Administrativa, Técnico-Pedagógica, Socio-Comunitaria, Autoevaluación del Equipo Directivo y Asistentes Escolares."
+            },
+            {
+                question: "En la dimensión técnico-pedagógica, ¿qué datos cuantitativos se requieren específicamente?",
+                options: [
+                    "Solo la cantidad total de estudiantes matriculados por grado",
+                    "Únicamente el porcentaje de aprobados y desaprobados",
+                    "Cantidad y porcentaje de promovidos, con IAA, repitentes, con alto ausentismo y/o que abandonaron",
+                    "Promedios de calificaciones por área curricular"
+                ],
+                correct: 2,
+                explanation: "Se requiere un análisis detallado de las trayectorias: estudiantes promovidos, con IAA (Informe de Avance de Aprendizajes), repitentes, con alto ausentismo y/o que abandonaron, por grado y ciclo."
+            },
+            {
+                question: "¿Qué NO es la evaluación institucional según la propuesta presentada?",
+                options: [
+                    "Una narrativa colectiva y reflexiva",
+                    "Un cuestionario para completar mecánicamente ítem por ítem",
+                    "Una instancia ética, técnica y formativa",
+                    "Un espacio para construir decisiones fundamentadas"
+                ],
+                correct: 1,
+                explanation: "La evaluación NO es un cuestionario para contestar ítem por ítem. Los puntos son orientativos para armar una narrativa colectiva, reflexiva y crítica de la práctica."
+            },
+            {
+                question: "¿Qué programas y planes específicos deben evaluarse en su impacto durante 2025?",
+                options: [
+                    "Solo el Plan RAÍZ y sus componentes",
+                    "Plan RAÍZ, Comunidades de Aprendizaje, Plan Nacional de Alfabetización y Formación en Liderazgo",
+                    "Únicamente programas provinciales obligatorios",
+                    "Todos los programas nacionales sin excepción"
+                ],
+                correct: 1,
+                explanation: "Se evalúa el impacto del Plan RAÍZ (Dale, DAA, OP, alfabetización inicial), Comunidades de Aprendizaje, Plan Nacional de Alfabetización (INFOD) y Formación en Liderazgo para escuelas participantes."
+            },
+            {
+                question: "En la dimensión socio-comunitaria, ¿qué aspecto se destaca específicamente sobre la participación infantil?",
+                options: [
+                    "Los consejos de niños/as y 'La voz de las Infancias' en decisiones institucionales",
+                    "Solo las actividades recreativas organizadas para estudiantes",
+                    "Exclusivamente el rendimiento académico de los niños",
+                    "Únicamente las reuniones de padres y tutores"
+                ],
+                correct: 0,
+                explanation: "Se evalúan los Consejos de niños/as 'La voz de las Infancias': alcances de su participación en decisiones institucionales, acuerdos de convivencia, proyección en la localidad y frecuencia de convocatoria."
+            },
+            {
+                question: "¿Por qué esta evaluación adquiere especial relevancia como 'hoja de ruta'?",
+                options: [
+                    "Porque es obligatoria para todas las escuelas de la provincia",
+                    "Por los movimientos de traslado y titularización que se efectuarán para el ciclo 2026",
+                    "Porque define los salarios del personal docente",
+                    "Para cumplir con requisitos de auditoría externa"
+                ],
+                correct: 1,
+                explanation: "Considerando los movimientos de traslado y titularización para 2026, esta evaluación servirá de hoja de ruta para quienes asuman cargos directivos, facilitando la continuidad institucional."
+            },
+            {
+                question: "¿Qué aspectos específicos debe analizar el Equipo Directivo en su autoevaluación?",
+                options: [
+                    "Solo el cumplimiento de horarios y asistencia",
+                    "Únicamente aspectos administrativos y de gestión",
+                    "Liderazgo, compromiso, planificación, mediación, acompañamiento pedagógico, comunicación y gestión",
+                    "Exclusivamente la relación con la supervisión"
+                ],
+                correct: 2,
+                explanation: "El equipo directivo debe evaluar: liderazgo, compromiso, planificación, mediación, acompañamiento pedagógico, comunicación, gestión, calidad comunicativa con todos los actores y clima institucional."
+            },
+            {
+                question: "¿Cuál es el plazo de entrega de la evaluación institucional a Supervisión?",
+                options: [
+                    "Debe entregarse el 31 de diciembre de 2025",
+                    "Se realiza entre el 22/12/25 y 30/12/25 y se entrega el 20/02/26 en papel",
+                    "La entrega es digital antes del 15 de febrero de 2026",
+                    "No tiene fecha límite, se entrega cuando esté lista"
+                ],
+                correct: 1,
+                explanation: "La evaluación debe realizarse entre el 22/12/25 y el 30/12/25, y entregarse a Supervisión en soporte papel el día 23/02/26."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function initQuiz() {
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const quizContent = document.getElementById('quizContent');
+            const q = questions[currentQuestion];
+            
+            quizContent.innerHTML = `
+                <div class="question-card active">
+                    <div class="question-number">Pregunta ${currentQuestion + 1} de ${questions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options" id="options">
+                        ${q.options.map((option, index) => `
+                            <div class="option" onclick="selectOption(${index})">
+                                <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                                <div class="option-text">${option}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                    <div class="button-container">
+                        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+                            ${currentQuestion < questions.length - 1 ? 'Siguiente pregunta →' : 'Ver resultados 🎯'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            updateProgress();
+            answered = false;
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+
+            answered = true;
+            const q = questions[currentQuestion];
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+
+            options.forEach(opt => opt.classList.add('disabled'));
+
+            if (index === q.correct) {
+                options[index].classList.add('correct');
+                feedback.className = 'feedback correct show';
+                feedback.innerHTML = `
+                    <div style="display: flex; align-items: start;">
+                        <span class="feedback-icon">✅</span>
+                        <div>
+                            <div class="feedback-text">¡Respuesta correcta!</div>
+                            <div class="feedback-explanation">${q.explanation}</div>
+                        </div>
+                    </div>
+                `;
+                score++;
+            } else {
+                options[index].classList.add('incorrect');
+                options[q.correct].classList.add('correct');
+                feedback.className = 'feedback incorrect show';
+                feedback.innerHTML = `
+                    <div style="display: flex; align-items: start;">
+                        <span class="feedback-icon">❌</span>
+                        <div>
+                            <div class="feedback-text">Respuesta incorrecta</div>
+                            <div class="feedback-explanation">La respuesta correcta es: <strong>${q.options[q.correct]}</strong><br><br>${q.explanation}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            nextBtn.classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+        }
+
+        function showResults() {
+            const quizContent = document.getElementById('quizContent');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const percentage = Math.round((score / questions.length) * 100);
+
+            quizContent.style.display = 'none';
+            resultsContainer.classList.add('show');
+
+            document.getElementById('resultsScore').textContent = `${score}/${questions.length}`;
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('incorrectCount').textContent = questions.length - score;
+            document.getElementById('percentageScore').textContent = percentage + '%';
+
+            let message = '';
+            let icon = '';
+
+            if (percentage === 100) {
+                icon = '🏆';
+                message = '¡Excelente! Has demostrado un dominio completo de los contenidos de la Evaluación Institucional 2025. Tu comprensión de las dimensiones, propósitos y procedimientos es sobresaliente.';
+            } else if (percentage >= 80) {
+                icon = '🎉';
+                message = '¡Muy bien! Tienes un sólido conocimiento sobre la evaluación institucional. Has comprendido los aspectos fundamentales del proceso evaluativo.';
+            } else if (percentage >= 60) {
+                icon = '👍';
+                message = 'Buen trabajo. Tienes una base aceptable sobre la evaluación institucional, pero te recomendamos revisar algunos conceptos para fortalecer tu comprensión.';
+            } else {
+                icon = '📚';
+                message = 'Te sugerimos revisar con más detenimiento la propuesta de Evaluación Institucional 2025. Es importante comprender cada dimensión y su propósito formativo.';
+            }
+
+            document.getElementById('resultsIcon').textContent = icon;
+            document.getElementById('resultsMessage').textContent = message;
+
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('progressText').textContent = 'Completado';
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            
+            document.getElementById('quizContent').style.display = 'block';
+            document.getElementById('resultsContainer').classList.remove('show');
+            
+            renderQuestion();
+        }
+
+        initQuiz();
+    </script>
+</body>
+</html>
